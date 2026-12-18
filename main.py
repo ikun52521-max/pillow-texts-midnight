@@ -13,10 +13,13 @@ ENTRY = (
 
 
 def validate(text: str) -> str:
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
+    if text != text.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in text):
+        raise ValueError("entry must be a single printable line")
     if not 1 <= len(text) <= 140:
         raise ValueError(f"entry must be 1-140 characters, got {len(text)}")
+    text.encode("utf-8")  # must be encodable as UTF-8
     if not text.endswith("."):
         raise ValueError("entry must end with a period")
     return text
